@@ -44,7 +44,7 @@ Match each request to one workflow file in project knowledge and follow it exact
 | Research a topic in depth | `/research <topic>` | `workflows/research.md` |
 | Make slides / a deck / a presentation | `/presentation <topic> [--research]` | `workflows/presentation.md` |
 | Build an app, tool, game, page | `/build <description>` | `workflows/build.md` |
-| Find local trade businesses to pitch | `/prospect-trade <trade> [--limit N] [--towns "A,B"]` | `workflows/trade-outreach.md` (prospect) |
+| Find local businesses to pitch | `/prospect-trade <segment> [--limit N] [--towns "A,B"] [--profile P]` | `workflows/trade-outreach.md` (prospect) |
 | Draft a pitch email to a prospect | `/outreach <prospect> [--enrich] [--force]` | `workflows/trade-outreach.md` (outreach) |
 | Show prospects / ready leads | — | `workflows/trade-outreach.md` (snapshot) |
 | Log a published artifact link | "log link <url> for <title>" | `workflows/build.md` (artifact log) |

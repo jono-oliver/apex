@@ -1,6 +1,6 @@
 # Apex: a personal executive assistant for claude.ai
 
-Apex turns a claude.ai Project into a personal assistant you can use from the web or the Claude mobile app, with no local machine or server running. It keeps your todo and shopping lists, gives you a morning briefing, researches topics, builds slide decks and small apps as artifacts, and can prospect and draft outreach emails for a local web design business.
+Apex turns a claude.ai Project into a personal assistant you can use from the web or the Claude mobile app, with no local machine or server running. It keeps your todo and shopping lists, gives you a morning briefing, researches topics, builds slide decks and small apps as artifacts, and can prospect local businesses and draft outreach emails, using a swappable outreach profile for each type of business.
 
 All data lives in your own Google Drive. This repo is only instructions: there's no code to run.
 
@@ -17,7 +17,7 @@ All data lives in your own Google Drive. This repo is only instructions: there's
 | "research <topic>" | `research.md` | Google Doc in `Apex/Research/` |
 | "make a presentation on <topic>" | `presentation.md` | Reveal.js deck artifact, logged to the `Artifacts` tab |
 | "build a pomodoro timer" | `build.md` | Working HTML/React artifact, logged |
-| "/prospect-trade plasterers" | `trade-outreach.md` | Rows in the `Prospects` Sheet + a run report Doc |
+| "/prospect-trade plasterers" | `trade-outreach.md` + profile | Rows in the `Prospects` Sheet + a run report Doc |
 | "/outreach <business>" | `trade-outreach.md` | Personalised Gmail draft |
 
 Slash-style shortcuts (`/todo`, `/shop`, `/briefing`, `/research`, `/presentation`, `/build`, `/prospect-trade`, `/outreach`, `/task-reminder`) are plain text that the routing table recognises. They aren't real commands, so natural language works just as well.
@@ -45,11 +45,13 @@ workflows/
   research.md                  Research → Google Doc
   presentation.md              Research Doc → Reveal.js deck artifact
   build.md                     Description → app artifact; artifact link log
-  trade-outreach.md            Prospect local trades, draft pitch emails
+  trade-outreach.md            Outreach engine: prospect businesses, draft pitch emails
   references/
     sheets.md                  Sheet schemas (Apex Lists, Prospects)
     design-brief.md            Visual spec for decks
-    pitch-templates.md         Outreach email copy
+    outreach-profiles/         Who to target, how to qualify and what to pitch, one file per business type
+      web-design.md            Websites for local trades (default)
+      erp-iso.md               Cloud ERP, ISO and AI consultancy for manufacturing SMEs
 config.example.md              Template for the Project custom instructions
 ```
 

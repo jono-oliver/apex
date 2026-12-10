@@ -54,14 +54,19 @@ date | type | title | source_doc_link | artifact_link | notes
 ## Prospects → tab `Prospects`
 
 ```
-id | name | trade | town | phone | email | website | maps_url | source_url | qualification | status | notes | prospected_at | drafted_at | draft_thread_id
+id | name | segment | town | phone | email | website | maps_url | source_url | qualification | status | notes | prospected_at | drafted_at | draft_thread_id | profile | fit | contact
 ```
 
 | Column | Values |
 |---|---|
 | `id` | `slug(name)-slug(town)`, e.g. `smiths-plastering-bristol` (see slug rules in `trade-outreach.md`) |
-| `qualification` | `no_website`, `social_only`, `has_website`, `unknown` |
+| `segment` | The trade or sector searched, e.g. `plasterers`, `precision engineering` |
+| `maps_url` | Google Maps or directory listing URL, or blank |
+| `qualification` | One of the values defined by the row's outreach profile, e.g. `no_website` (web-design) or `strong_fit` (erp-iso) |
 | `status` | `prospect`, `ready`, `drafted`, `skipped`, `contacted` |
+| `profile` | Outreach profile that found the row, e.g. `web-design`, `erp-iso`. Blank means `web-design`. |
+| `fit` | Short evidence for the qualification, e.g. `Facebook page only, 40 reviews` or `hiring QA manager; no ISO 9001 found` |
+| `contact` | Decision-maker's name and role, only if publicly stated, e.g. `Sam Lee, Operations Director`, or blank |
 | `prospected_at` | Date first found |
 | `drafted_at` | Date a Gmail draft was created, or blank |
 | `draft_thread_id` | Gmail thread ID of the draft, or blank |

@@ -1,89 +1,103 @@
-# Trade outreach
+# Outreach: prospecting and pitch drafts
 
-A two-pass workflow for the owner's web design business:
-1. **Prospect:** find local trade businesses with no website and log them in the `Prospects` Sheet.
-2. **Outreach:** draft one personalised website-pitch email per prospect in Gmail. Drafts only, never sent.
+A two-pass workflow for finding and pitching local businesses:
+1. **Prospect:** find businesses that fit the owner's offer and log them in the `Prospects` Sheet.
+2. **Outreach:** draft one personalised pitch email per prospect in Gmail. Drafts only, never sent.
 
-The business name, sign-off email and default towns come from the Project instructions. The Sheet schema is in `references/sheets.md`. The pitch copy is in `references/pitch-templates.md`.
+This file is the **engine**: the steps and rules that are the same for every business. A **profile** supplies the business-specific parts: who to target, where to search, what makes a good lead, and what to say. The business name, sign-off email and default towns come from the Project instructions. The Sheet schema is in `references/sheets.md`.
 
-## Shared rules
+## Choosing the profile
 
-### Slugs
-- **ID slug:**
-  1. lowercase;
-  2. `&` → `and`;
-  3. remove apostrophes and punctuation except hyphens;
-  4. turn spaces and anything else non-alphanumeric into `-`;
-  5. collapse repeated hyphens and trim them from the ends.
-  - `id` = slug(name) + `-` + slug(town). Example: `Smith's Plastering` + `Bristol` → `smiths-plastering-bristol`.
-- **Trade slug** (run-report names only): lowercase, drop stop words (a, an, the, in, of, about, with, and, for, to), then hyphenate. Example: `painter and decorator` → `painter-decorator`.
+Profiles are files in `references/outreach-profiles/`, named `<profile>.md`. Choose one in this order:
+1. A `--profile <name>` flag on the request.
+2. **Prospecting:** the `Outreach profile:` line in the Project instructions.
+   **Outreach on an existing prospect:** the row's `profile` column.
+3. Otherwise, `web-design`.
 
-### Qualification
-| Value | Means |
+If the named file doesn't exist, list the available profiles and stop. Read the whole profile before searching or drafting. Wherever the profile and this file differ on targeting, qualification or copy, follow the profile. The safety rules below always apply.
+
+### What every profile defines
+| Section | Used for |
 |---|---|
-| `has_website` | Own business domain on the listing or elsewhere (not a social or directory page) |
-| `social_only` | Only Facebook, Instagram or a directory profile; no domain of its own |
-| `no_website` | No website on the listing and no credible domain found |
-| `unknown` | Couldn't verify; needs a manual check |
+| **Offer** | One line: what the business sells and to whom |
+| **Targets** | Segments to search for and example inputs |
+| **Search** | Query patterns and sources to fetch |
+| **Qualification** | Values for the `qualification` column, which are pitchable, and the criteria |
+| **Fit signals** | Evidence to look for and record in `fit` |
+| **Contact** | Who to address and where a business email can be found |
+| **Pitch** | Voice, subject lines, body template, hooks |
+| **Profile rules** | Anything extra (e.g. company types to skip) |
 
-`no_website` and `social_only` are pitchable. `has_website` is never pitched.
+## Safety rules (every profile)
 
-### Status
-| Status | Set by | Means |
-|---|---|---|
-| `prospect` | Prospect | Pitchable, no email found |
-| `ready` | Prospect (or outreach `--enrich`) | Pitchable and has an email |
-| `drafted` | Outreach | Gmail draft created |
-| `skipped` | Prospect / owner | Don't pitch |
-| `contacted` | Owner | The owner sent the email |
+- **UK B2B only.** Use business contact addresses found on public pages.
+- **Never guess or construct an email address.** Record one only if it's visibly on a fetched page. Never fabricate phone numbers, names or URLs.
+- Every email is specific to the business, under 150 words, and includes: `If you'd rather I didn't follow up, just let me know.`
+- Gmail `create_draft` only, **never send**. One draft per request.
+- Never delete Sheet rows. Prospecting never sets `drafted` or `contacted`.
 
-### Compliance (UK B2B)
-- Only business contact addresses found on public listings.
-- **Never guess or construct an email address.** Record one only if it's visibly on a fetched page.
-- Every email is specific to the business and includes the opt-out line.
-- Never fabricate phone numbers or URLs either.
+## Slugs
+
+- **ID:** lowercase; `&` → `and`; remove apostrophes and punctuation except hyphens; turn everything else that isn't alphanumeric into `-`; collapse repeated hyphens and trim them from the ends.
+  - `id` = slug(name) + `-` + slug(town). Example: `Smith's Plastering` + `Bristol` → `smiths-plastering-bristol`.
+- **Segment slug** (run-report names only): lowercase, drop stop words (a, an, the, in, of, about, with, and, for, to), then hyphenate. Example: `painter and decorator` → `painter-decorator`.
+
+## Status
+
+| Status | Means |
+|---|---|
+| `prospect` | Pitchable, no email found yet |
+| `ready` | Pitchable and has a business email |
+| `drafted` | Gmail draft created |
+| `skipped` | Not pitchable, or the owner said skip |
+| `contacted` | The owner sent the email (set by the owner) |
 
 ---
 
-## A. Prospect: `/prospect-trade <trade> [--limit N] [--towns "A,B"]`
+## A. Prospect: `/prospect-trade <segment> [--limit N] [--towns "A,B"] [--profile P]`
 
 No Gmail in this pass.
 
-1. **Parse:**
-   - trade (required; if missing, ask "Which trade? e.g. plasterers");
-   - `--limit` = maximum **new** rows (default 15);
+1. **Parse.**
+   - `segment` = the text before the first flag (a trade or sector, e.g. "plasterers" or "precision engineering"). If it's missing, ask, using the profile's example targets.
+   - `--limit` = the maximum number of **new** rows (default 15).
    - `--towns` overrides the default towns.
-2. **Load:** open the `Prospects` Sheet, creating it if missing, and index the rows by `id`.
-3. **Search each town** with 2–3 queries: `"<trade>" "<town>"`, `"<trade>" "<town>" google maps`, and `"<trade>" "<town>" site:yell.com OR site:checkatrade.com`. Prefer local independents over national chains. Stop once you have `limit` new candidates across all towns.
-4. **Evaluate each candidate:**
-   - Fetch its listing (Maps, Yell, Checkatrade, Facebook page) and extract the name, phone, website, maps/listing URL and source URL.
-   - Qualify it.
-   - Look for an email, in this order: contact page on any domain, Facebook About, Yell/Checkatrade/Thomson Local listing, Companies House (Ltd only).
-   - Set the status: pitchable with email → `ready`, pitchable without → `prospect`, `has_website` → `skipped`.
+2. **Choose the profile** and read it.
+3. **Load** the `Prospects` Sheet (create it if missing) and index rows by `id`.
+4. **Search each town** using the profile's query patterns and sources. Prefer local independent businesses over national chains. Stop at `limit` new candidates across all towns.
+5. **Evaluate each candidate:**
+   - Fetch the profile's sources for it.
+   - Extract the name, town, phone, website, listing URL and source URL.
+   - Record the fit evidence in `fit` and the decision-maker in `contact` (name and role, only if publicly stated).
+   - Set `qualification` using the profile's criteria.
+   - Look for a business email in the order the profile gives.
+   - Set the status:
+     - pitchable with an email → `ready`;
+     - pitchable without one → `prospect`;
+     - not pitchable → `skipped`.
    - If a source can't be reached, note it in `notes` and carry on.
-5. **Write to the Sheet:**
-   - **New `id`:** append the row with `prospected_at` = today.
-   - **Existing `id`:** update it in place, but keep `status`, `drafted_at` and `draft_thread_id` if the status is `drafted` or `contacted`.
-   - Never delete rows. Never set `drafted` or `contacted`.
-6. **Run report:** create a Doc in `Apex/Outreach/` named `YYYY-MM-DD - Prospect run - <Trade>`:
+6. **Write to the Sheet.**
+   - **New `id`:** append it with `prospected_at` = today and `profile` = the profile name.
+   - **Existing `id`:** update it in place, but keep `status`, `drafted_at` and `draft_thread_id` when the status is `drafted` or `contacted`.
+7. **Run report.** Create a Doc in `Apex/Outreach/` named `YYYY-MM-DD - Prospect run - <Segment>`:
    ```
-   Prospect run: <Trade>
-   Date · Trade slug · Towns searched
+   Prospect run: <Segment>
+   Date · Profile · Towns searched
 
    Summary: N new, M updated, R ready, P need email, S skipped, U unknown.
 
-   Ready for outreach: table # | id | Name | Town | Phone | Email
-   Needs email: table # | id | Name | Town | Phone | Notes
-   Skipped (has website): table # | Name | Town | Website
+   Ready for outreach: table # | id | Name | Town | Fit | Email
+   Needs email: table # | id | Name | Town | Fit | Phone
+   Skipped: table # | Name | Town | Reason
    Unknown: table # | Name | Town | Notes
    Sources consulted: list
    ```
-   Number rows from 1 within each section.
-7. **Reply:**
+   Number the rows from 1 within each section.
+8. **Reply.**
    ```
-   Prospected: <trade>
+   Prospected: <segment> (profile: <name>)
    New N · Updated M · Ready R · Needs email P · Skipped S
-   Ready: <names or "none">
+   Ready: <name, one-line fit> (or "none")
    Report: <Doc link> · Sheet: <link>
    Next: "/outreach <name>" for a ready prospect
    ```
@@ -92,31 +106,33 @@ No Gmail in this pass.
 
 ## B. Outreach: `/outreach <prospect> [--trade T] [--enrich] [--force]`
 
-One prospect per run. Never bulk-draft.
-
-1. **Parse:** the prospect is the text before the first `--`. If it's missing, ask "Which prospect?"
+1. **Parse.** The prospect is the text before the first `--`. If there isn't one, ask "Which prospect?"
 2. **Resolve** against the `Prospects` Sheet, in this order:
    1. exact `id`;
    2. exact name;
-   3. fuzzy: +2 for each word in `name`, +1 for each word in `town`;
-   4. a number with `--trade`: the Nth row under "Ready for outreach" in the newest run report for that trade.
-   - No match: say so. A tie at the top: list the top 3 (id, name, town) and ask.
-3. **Pre-flight:**
-   - Qualification must be pitchable. If not: `Skipped: <name> has a website (<url>).`
-   - Status `drafted` or `contacted` without `--force`: `Already drafted/contacted: <name>. Add --force to redraft.`
-   - No email:
-     - with `--enrich`: re-fetch `source_url`, `maps_url` and any links in `notes` (Facebook About, Yell contact, contact page). If an email is found, write it to the Sheet; if not, stop with "No email found. Try adding a source URL to the notes, or phone them."
-     - without `--enrich`: `No email on file for <name>. Add --enrich to look for one.`
-4. **Duplicate check:** Gmail `search_threads` for `to:<email>`. If there's a pitch from the last 30 days and no `--force`, warn and stop.
-5. **Compose** from `references/pitch-templates.md`:
-   - personalise with the business name, town, trade hook and one specific observation from the listing;
-   - under 150 words, plain text.
-6. **Create the draft** with Gmail `create_draft` (to, subject, body). **Never send.**
-7. **Update the row:** `status` → `drafted`, `drafted_at` → today, `draft_thread_id` → from the draft response, and `email` if it was newly found.
-8. **Reply:**
+   3. fuzzy match: +2 for each word in `name`, +1 for each word in `town`;
+   4. a number with `--trade`: the Nth row in "Ready for outreach" in the newest run report for that segment.
+
+   If nothing matches, say so. If the top scores tie, list the top 3 (id, name, town) and ask.
+3. **Choose the profile:** the row's `profile`, or `web-design` if it's blank. Read it.
+4. **Pre-flight checks.**
+   - `qualification` must be pitchable under the profile. If it isn't, reply `Skipped: <name>: <reason>.`
+   - If the status is `drafted` or `contacted` and there's no `--force`, reply `Already drafted/contacted: <name>. Add --force to redraft.`
+   - If there's no email:
+     - **With `--enrich`:** re-fetch `source_url`, `website` and any links in `notes` in the profile's email-search order. If an email turns up, write it to the Sheet. If not, stop: "No email found. Phone or add a source URL to the notes."
+     - **Without `--enrich`:** reply `No email on file for <name>. Add --enrich to look for one.`
+5. **Duplicate check.** Run Gmail `search_threads` for `to:<email>`. If there's a pitch from the last 30 days and no `--force`, warn and stop.
+6. **Compose** from the profile's **Pitch** section.
+   - Personalise it with the business name, town, the strongest evidence from `fit`, and the matching hook.
+   - Address `contact` by first name only if the name is publicly stated.
+   - Sign off with the business name and sign-off email from the Project instructions.
+7. **Create the draft** with Gmail `create_draft` (to, subject, plain-text body). **Never send.**
+8. **Update the row:** `status` → `drafted`, `drafted_at` → today, `draft_thread_id` → from the draft response, plus `email` if newly found.
+9. **Reply.**
    ```
-   Outreach: <name> (<town>)
+   Outreach: <name> (<town>) · profile: <name>
    To: <email> · Subject: <subject>
+   Angle: <hook used>
    Status: <previous> → drafted · Draft is in Gmail, not sent
    ```
 
@@ -124,10 +140,12 @@ One prospect per run. Never bulk-draft.
 
 ## C. Snapshot (read-only): "show ready prospects", "who's on the outreach list"
 
-Read the `Prospects` Sheet and change nothing. The default filter is `status = ready`; filter by trade or status if the owner asks.
+Read the `Prospects` Sheet and change nothing.
+- **Default filter:** `status = ready` and `profile` = the current profile (blank counts as `web-design`).
+- Filter by segment, status or profile if asked.
 
 ```
-Ready prospects (N)
-| # | Name | Trade | Town | Email | Qualification |
+Ready prospects (N) · profile: <name>
+| # | Name | Segment | Town | Fit | Email |
 ```
-The numbers count from 1 within the filtered list.
+Numbering counts from 1 within the filtered list.
