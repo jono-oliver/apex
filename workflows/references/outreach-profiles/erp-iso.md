@@ -46,10 +46,12 @@ Don't record a "no ISO certificate" signal unless you checked the website's accr
 
 ## Contact
 - **Address:** a director, the managing director, the operations director or the quality manager. Use a first name only if it's publicly stated on the company site or in Companies House officers. Otherwise "Hello".
-- **Email search order:**
-  1. a named business email on the company's Contact or Team page;
-  2. a general business email (info@, sales@, enquiries@);
-  3. an email in a job advert.
+- **Email sources, in order:**
+  1. the company website: Contact and Team pages, the footer, the privacy page (a named business email is preferred over a general one such as info@, sales@ or enquiries@);
+  2. job adverts and the careers page;
+  3. a web search for `"<company name>" "<town>" email`, fetching any page that shows an address;
+  4. trade directories and regional manufacturing directories;
+  5. Companies House, which may link to the website.
 
   Personal addresses (gmail, hotmail, etc.) are never used, even if found.
 

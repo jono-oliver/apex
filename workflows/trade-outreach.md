@@ -24,7 +24,7 @@ If the named file doesn't exist, list the available profiles and stop. Read the 
 | **Search** | Query patterns and sources to fetch |
 | **Qualification** | Values for the `qualification` column, which are pitchable, and the criteria |
 | **Fit signals** | Evidence to look for and record in `fit` |
-| **Contact** | Who to address and where a business email can be found |
+| **Contact** | Who to address, and the ordered list of sources to check for a business email |
 | **Pitch** | Voice, subject lines, body template, hooks |
 | **Profile rules** | Anything extra (e.g. company types to skip) |
 
@@ -70,24 +70,26 @@ No Gmail in this pass.
    - Extract the name, town, phone, website, listing URL and source URL.
    - Record the fit evidence in `fit` and the decision-maker in `contact` (name and role, only if publicly stated).
    - Set `qualification` using the profile's criteria.
-   - Look for a business email in the order the profile gives.
+   - **Always look for an email.** This is mandatory for every candidate, every run, whatever its qualification, and also for existing rows whose `email` is blank. Check the profile's email sources in order. Stop at the first business email that is visibly on a fetched page.
+   - Record the result in `notes`: `email via <source>` when found, or `no email: checked <sources>` when not. That way `/outreach --enrich` doesn't repeat the same sources.
    - Set the status:
      - pitchable with an email → `ready`;
      - pitchable without one → `prospect`;
-     - not pitchable → `skipped`.
+     - not pitchable → `skipped` (keep any email found).
    - If a source can't be reached, note it in `notes` and carry on.
 6. **Write to the Sheet.**
    - **New `id`:** append it with `prospected_at` = today and `profile` = the profile name.
    - **Existing `id`:** update it in place, but keep `status`, `drafted_at` and `draft_thread_id` when the status is `drafted` or `contacted`.
+   - Never overwrite an existing `email` with a blank. If a new email is found for a `prospect` row, move it to `ready`.
 7. **Run report.** Create a Doc in `Apex/Outreach/` named `YYYY-MM-DD - Prospect run - <Segment>`:
    ```
    Prospect run: <Segment>
    Date · Profile · Towns searched
 
-   Summary: N new, M updated, R ready, P need email, S skipped, U unknown.
+   Summary: N new, M updated, R ready, P need email, S skipped, U unknown. Emails found: E of N+M.
 
    Ready for outreach: table # | id | Name | Town | Fit | Email
-   Needs email: table # | id | Name | Town | Fit | Phone
+   Needs email: table # | id | Name | Town | Fit | Phone | Sources checked
    Skipped: table # | Name | Town | Reason
    Unknown: table # | Name | Town | Notes
    Sources consulted: list
@@ -96,7 +98,7 @@ No Gmail in this pass.
 8. **Reply.**
    ```
    Prospected: <segment> (profile: <name>)
-   New N · Updated M · Ready R · Needs email P · Skipped S
+   New N · Updated M · Ready R · Needs email P · Skipped S · Emails found E
    Ready: <name, one-line fit> (or "none")
    Report: <Doc link> · Sheet: <link>
    Next: "/outreach <name>" for a ready prospect
@@ -119,7 +121,7 @@ No Gmail in this pass.
    - `qualification` must be pitchable under the profile. If it isn't, reply `Skipped: <name>: <reason>.`
    - If the status is `drafted` or `contacted` and there's no `--force`, reply `Already drafted/contacted: <name>. Add --force to redraft.`
    - If there's no email:
-     - **With `--enrich`:** re-fetch `source_url`, `website` and any links in `notes` in the profile's email-search order. If an email turns up, write it to the Sheet. If not, stop: "No email found. Phone or add a source URL to the notes."
+     - **With `--enrich`:** try the profile's email sources that `notes` doesn't list as already checked, plus `source_url`, `website` and any links in `notes`. If an email turns up, write it to the Sheet. If not, stop: "No email found. Phone or add a source URL to the notes."
      - **Without `--enrich`:** reply `No email on file for <name>. Add --enrich to look for one.`
 5. **Duplicate check.** Run Gmail `search_threads` for `to:<email>`. If there's a pitch from the last 30 days and no `--force`, warn and stop.
 6. **Compose** from the profile's **Pitch** section.

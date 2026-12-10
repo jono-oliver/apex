@@ -29,7 +29,12 @@ Record in `fit`: where they're listed, review count and rating, years trading, h
 
 ## Contact
 - **Address:** the owner by first name, only if it's clearly stated on the listing. Otherwise use "there".
-- **Email search order:** contact page on any domain → Facebook About → Yell, Checkatrade or Thomson Local listing → Companies House filings (Ltd companies only).
+- **Email sources, in order:**
+  1. the business's own domain: contact page, footer, privacy or about page;
+  2. Facebook page About/Intro, and Instagram bio;
+  3. directory listings: Yell, Checkatrade, Thomson Local, MyBuilder, Rated People, FreeIndex, Bark;
+  4. a web search for `"<name>" "<town>" email` and `"<name>" "@"`, fetching any page that shows an address;
+  5. Companies House (Ltd only), which may link to a website or name the business's other trading pages.
 
 ## Pitch
 
