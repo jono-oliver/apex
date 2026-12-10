@@ -1,0 +1,10 @@
+# Personal data, archived Obsidian vault, legacy local setup
+private/
+
+# Local Claude Code settings
+.claude/settings.local.json
+
+# Never commit a filled-in config
+config.md
+
+.DS_Store
